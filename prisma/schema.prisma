@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum CatalogStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+  CANCELLED
+}
+
+model Catalog {
+  id            String        @id @default(cuid())
+  name          String
+  status        CatalogStatus @default(PENDING)
+  summary       String?
+  outputPdfPath String?
+  error         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  products      Product[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  catalogId   String
+  name        String
+  category    String
+  description String
+  imageUrl    String?
+  createdAt   DateTime @default(now())
+
+  catalog Catalog @relation(fields: [catalogId], references: [id], onDelete: Cascade)
+
+  @@index([catalogId])
+  @@index([category])
+}
